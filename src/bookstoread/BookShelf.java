@@ -1,19 +1,25 @@
 package bookstoread;
-import java.util.*;
-import java.util.stream.Collectors;
+
+import java.util.Arrays;
+import java.util.Comparator;
+import java.util.List;
+import java.util.ArrayList;
+import java.util.Collections;
 
 public class BookShelf {
-    private final List<String> books = new ArrayList<>();
+    private List<Book> books = new ArrayList<>();
 
-    public List<String> books() {
+    public void add(Book... newBooks) {
+        books.addAll(Arrays.asList(newBooks));
+    }
+
+    public List<Book> arrange() {
+        books.sort(Comparator.comparing(Book::getTitle));
         return Collections.unmodifiableList(books);
     }
 
-    public void add(String... booksToAdd) {
-        books.addAll(Arrays.asList(booksToAdd));
-    }
-    public List<String> arrange() {
-        return books.stream().sorted().collect(Collectors.toList());
+    public List<Book> books() {
+        return Collections.unmodifiableList(books);
     }
 }
 
