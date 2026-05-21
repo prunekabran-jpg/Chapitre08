@@ -100,3 +100,4 @@ public class BookShelfSpec {
         assertEquals(Arrays.asList(mythicalManMonth, codeComplete, effectiveJava), books);
     }
 }
+
