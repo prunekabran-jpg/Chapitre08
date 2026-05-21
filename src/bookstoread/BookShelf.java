@@ -1,6 +1,5 @@
 package bookstoread;
 
-
 import java.util.*;
 import java.util.stream.Collectors;
 
@@ -18,9 +17,8 @@ public class BookShelf {
     public List<Book> arrange() {
         return  arrange(Comparator.naturalOrder());
     }
+
     public List<Book> arrange(Comparator<Book> criteria) {
         return books.stream().sorted(criteria).collect(Collectors.toList());
     }
 }
-
-

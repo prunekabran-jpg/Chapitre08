@@ -84,6 +84,7 @@ public class BookShelfSpec {
                 books,
                 () -> "Books in bookshelf are in insertion order");
     }
+
     @Test
     void bookshelfArrangedByUserProvidedCriteria() {
         shelf.add(effectiveJava, codeComplete, mythicalManMonth);
@@ -91,8 +92,11 @@ public class BookShelfSpec {
 
         assertEquals(asList(mythicalManMonth, effectiveJava, codeComplete), books, () -> "Books in a bookshelf are arranged in descending order of book title");
     }
+
+    @Test
+    void bookshelfArrangedByPublicationDate() {
+        shelf.add(effectiveJava, codeComplete, mythicalManMonth);
+        List<Book> books = shelf.arrange(Comparator.comparing(Book::getPublishedOn));
+        assertEquals(Arrays.asList(mythicalManMonth, codeComplete, effectiveJava), books);
+    }
 }
-
-
-
-
