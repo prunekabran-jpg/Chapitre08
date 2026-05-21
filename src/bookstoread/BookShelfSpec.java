@@ -1,17 +1,23 @@
 package bookstoread;
 
 import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.DisplayName;
+import org.junit.jupiter.api.Nested;
 import org.junit.jupiter.api.Test;
 
 import java.time.LocalDate;
 import java.time.Month;
+import java.time.Year;
 import java.util.Arrays;
 import java.util.Comparator;
 import java.util.List;
+import java.util.Map;
 
 import static java.util.Arrays.asList;
 import static org.junit.jupiter.api.Assertions.*;
+import static org.assertj.core.api.Assertions.assertThat;
 
+@DisplayName("BookShelf Specification")
 public class BookShelfSpec {
     private Book effectiveJava;
     private Book codeComplete;
@@ -30,74 +36,102 @@ public class BookShelfSpec {
         shelf = new BookShelf();
     }
 
-    @Test
-    public void shelfEmptyWhenNoBookAdded() {
-        List<Book> books = shelf.books();
-        assertTrue(books.isEmpty(), () -> "BookShelf should be empty.");
-    }
+    @Nested
+    @DisplayName("is empty")
+    class IsEmptyTests {
+        @Test
+        public void shelfEmptyWhenNoBookAdded() {
+            List<Book> books = shelf.books();
+            assertTrue(books.isEmpty(), () -> "BookShelf should be empty.");
+        }
 
-    @Test
-    void bookshelfContainsTwoBooksWhenTwoBooksAdded() {
-        shelf.add(effectiveJava, codeComplete);
-        List<Book> books = shelf.books();
-        assertEquals(2, books.size(), () -> "BookShelf should have two books.");
-    }
-
-    @Test
-    public void emptyBookShelfWhenAddIsCalledWithoutBooks() {
-        shelf.add();
-        List<Book> books = shelf.books();
-        assertTrue(books.isEmpty(), () -> "BookShelf should be empty.");
-    }
-
-    @Test
-    void booksReturnedFromBookShelfIsImmutableForClient() {
-        shelf.add(effectiveJava, codeComplete);
-        List<Book> books = shelf.books();
-        try {
-            books.add(mythicalManMonth);
-            fail(() -> "Should not be able to add book to books");
-        } catch (Exception e) {
-            assertTrue(e instanceof UnsupportedOperationException,
-                    () -> "Should throw UnsupportedOperationException.");
+        @Test
+        public void emptyBookShelfWhenAddIsCalledWithoutBooks() {
+            shelf.add();
+            List<Book> books = shelf.books();
+            assertTrue(books.isEmpty(), () -> "BookShelf should be empty.");
         }
     }
 
-    @Test
-    void bookshelfArrangedByBookTitle() {
-        shelf.add(effectiveJava, codeComplete, mythicalManMonth);
-        List<Book> books = shelf.arrange();
-        List<String> titles = books.stream().map(Book::getTitle).toList();
+    @Nested
+    @DisplayName("bookshelf books")
+    class BookshelfBooksTests {
+        @Test
+        void bookshelfContainsTwoBooksWhenTwoBooksAdded() {
+            shelf.add(effectiveJava, codeComplete);
+            List<Book> books = shelf.books();
+            assertEquals(2, books.size(), () -> "BookShelf should have two books.");
+        }
 
-        assertEquals(asList("Code Complete", "Effective Java", "The Mythical Man-Month"),
-                titles,
-                () -> "Books in a bookshelf should be arranged lexicographically by book title");
+        @Test
+        void booksReturnedFromBookShelfIsImmutableForClient() {
+            shelf.add(effectiveJava, codeComplete);
+            List<Book> books = shelf.books();
+            try {
+                books.add(mythicalManMonth);
+                fail(() -> "Should not be able to add book to books");
+            } catch (Exception e) {
+                assertTrue(e instanceof UnsupportedOperationException,
+                        () -> "Should throw UnsupportedOperationException.");
+            }
+        }
     }
 
-    @Test
-    void booksInBookShelfAreInInsertionOrderAfterCallingArrange() {
-        shelf.add(effectiveJava, codeComplete, mythicalManMonth);
-        shelf.arrange();
-        List<Book> books = shelf.books();
+    @Nested
+    @DisplayName("arrange books")
+    class ArrangeBooksTests {
+        @Test
+        void bookshelfArrangedByBookTitle() {
+            shelf.add(effectiveJava, codeComplete, mythicalManMonth);
+            List<Book> books = shelf.arrange();
+            List<String> titles = books.stream().map(Book::getTitle).toList();
 
-        assertEquals(asList(effectiveJava, codeComplete, mythicalManMonth),
-                books,
-                () -> "Books in bookshelf are in insertion order");
+            assertEquals(asList("Code Complete", "Effective Java", "The Mythical Man-Month"),
+                    titles,
+                    () -> "Books in a bookshelf should be arranged lexicographically by book title");
+        }
+
+        @Test
+        void booksInBookShelfAreInInsertionOrderAfterCallingArrange() {
+            shelf.add(effectiveJava, codeComplete, mythicalManMonth);
+            shelf.arrange();
+            List<Book> books = shelf.books();
+
+            assertEquals(asList(effectiveJava, codeComplete, mythicalManMonth),
+                    books,
+                    () -> "Books in bookshelf are in insertion order");
+        }
+
+        @Test
+        void bookshelfArrangedByUserProvidedCriteria() {
+            shelf.add(effectiveJava, codeComplete, mythicalManMonth);
+            List<Book> books = shelf.arrange(Comparator.<Book>naturalOrder().reversed());
+
+            assertEquals(asList(mythicalManMonth, effectiveJava, codeComplete), books, () -> "Books in a bookshelf are arranged in descending order of book title");
+        }
+
+        @Test
+        void bookshelfArrangedByPublicationDate() {
+            shelf.add(effectiveJava, codeComplete, mythicalManMonth);
+            List<Book> books = shelf.arrange(Comparator.comparing(Book::getPublishedOn));
+            assertEquals(Arrays.asList(mythicalManMonth, codeComplete, effectiveJava), books);
+        }
     }
 
-    @Test
-    void bookshelfArrangedByUserProvidedCriteria() {
-        shelf.add(effectiveJava, codeComplete, mythicalManMonth);
-        List<Book> books = shelf.arrange(Comparator.<Book>naturalOrder().reversed());
+    @Nested
+    @DisplayName("group books")
+    class GroupBooksTests {
+        @Test
+        void bookshelfGroupedByPublicationYear() {
+            shelf.add(effectiveJava, codeComplete, mythicalManMonth);
+            Map<Year, List<Book>> booksByYear = shelf.groupByPublicationYear();
 
-        assertEquals(asList(mythicalManMonth, effectiveJava, codeComplete), books, () -> "Books in a bookshelf are arranged in descending order of book title");
-    }
+            assertThat(booksByYear)
+                    .containsKey(Year.of(2008))
+                    .containsKey(Year.of(2004))
+                    .containsKey(Year.of(1975));
 
-    @Test
-    void bookshelfArrangedByPublicationDate() {
-        shelf.add(effectiveJava, codeComplete, mythicalManMonth);
-        List<Book> books = shelf.arrange(Comparator.comparing(Book::getPublishedOn));
-        assertEquals(Arrays.asList(mythicalManMonth, codeComplete, effectiveJava), books);
+            assertThat(booksByYear.get(Year.of(2008))).containsExactly(effectiveJava);
+        }
     }
 }
-
